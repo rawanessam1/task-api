@@ -74,3 +74,41 @@ def create_task(task: TaskCreate):
     }
     tasks.append(new_task)
     return new_task
+# stage 4
+class TaskUpdate(BaseModel):
+    title: Optional[str] = None
+    done: Optional[bool] = None
+@app.put("/tasks/{task_id}")
+def update_task(task_id: int, task: TaskUpdate):
+    if task.title is None and task.done is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Request body cannot be empty"
+        )
+    if task.title is not None and task.title.strip() == "":
+        raise HTTPException(
+            status_code=400,
+            detail="Title cannot be empty"
+        )
+    for t in tasks:
+        if t["id"] == task_id:
+            if task.title is not None:
+                t["title"] = task.title
+            if task.done is not None:
+                t["done"] = task.done
+            return t
+    raise HTTPException(
+        status_code=404,
+        detail="Task not found"
+    )
+
+@app.delete("/tasks/{task_id}", status_code=204)
+def delete_task(task_id: int):
+    for t in tasks:
+        if t["id"] == task_id:
+            tasks.remove(t)
+            return
+    raise HTTPException(
+        status_code=404,
+        detail="Task not found"
+    )
