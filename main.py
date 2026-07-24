@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 from fastapi import HTTPException
+from pydantic import BaseModel
+from typing import Optional
 
 app = FastAPI()
 
@@ -54,3 +56,21 @@ def get_task(task_id: int):
         status_code=404,
         detail="Task not found"
     )
+# stage 3
+class TaskCreate(BaseModel):
+    title: Optional[str] = None
+
+@app.post("/tasks", status_code=201)
+def create_task(task: TaskCreate):
+    if task.title is None or task.title.strip() == "":
+        raise HTTPException(
+            status_code=400,
+            detail="Title cannot be empty"
+        )
+    new_task = {
+        "id": len(tasks) + 1,
+        "title": task.title,
+        "done": False
+    }
+    tasks.append(new_task)
+    return new_task
