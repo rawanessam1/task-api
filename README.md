@@ -14,6 +14,7 @@ A simple CRUD API built with FastAPI.
 
 - Python 3.10+
 - FastAPI
+- uvicorn
 
 ## Installation
 
